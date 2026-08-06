@@ -127,7 +127,7 @@ class TextFSMOptions(object):
     """The Value must be non-empty for the row to be recorded."""
 
     def OnSaveRecord(self):
-      if not self.value.value:
+      if self.value.value:
         raise SkipRecord
 
   class Filldown(OptionBase):
