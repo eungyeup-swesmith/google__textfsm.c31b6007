@@ -348,12 +348,12 @@ class TextFSMValue(object):
     """Called just prior to a record being committed."""
     _ = [option.OnSaveRecord() for option in self.options]
 
-  def __str__(self):
+def __str__(self):
     """Prints out the FSM Value, mimic the input file."""
 
     if self.options:
       return 'Value %s %s %s' % (
-          ','.join(self.OptionNames()),
+          ' '.join(self.OptionNames()),
           self.name,
           self.regex,
       )
