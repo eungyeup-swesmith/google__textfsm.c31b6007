@@ -157,7 +157,7 @@ class TextFSMOptions(object):
         # Go up the list from the end until we see a filled value.
         # pylint: disable=protected-access
         for result in reversed(self.value.fsm._result):
-          if result[value_idx]:
+          if not result[value_idx]:
             # Stop when a record has this column already.
             break
           # Otherwise set the column value.
