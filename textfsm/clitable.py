@@ -45,110 +45,18 @@ class CliTableError(Error):  # pylint: disable=g-bad-exception-name
   """General CliTable error."""
 
 
-class IndexTable(object):
-  """Class that reads and stores comma-separated values as a TextTable.
-
-  Stores a compiled regexp of the value for efficient matching.
-
-  Includes functions to preprocess Columns (both compiled and uncompiled).
-
-  Attributes:
-    index: TextTable, the index file parsed into a texttable.
-    compiled: TextTable, the table but with compiled regexp for each field.
-  """
-
-  def __init__(self, preread=None, precompile=None, file_path=None):
-    """Create new IndexTable object.
-
-    Args:
-      preread: func, Pre-processing, applied to each field as it is read.
-      precompile: func, Pre-compilation, applied to each field before compiling.
-      file_path: String, Location of file to use as input.
-    """
-    self.index = None
-    self.compiled = None
-    if file_path:
-      self._index_file = file_path
-      self._index_handle = open(self._index_file, 'r')
-      self._ParseIndex(preread, precompile)
-
-  def __del__(self):
-    """Close index handle."""
-    if hasattr(self, '_index_handle'):
-      self._index_handle.close()
-
-  def __len__(self):
-    """Returns number of rows in table."""
-    return self.index.size
-
-  def __copy__(self):
-    """Returns a copy of an IndexTable object."""
-    clone = IndexTable()
-    if hasattr(self, '_index_file'):
-      # pylint: disable=protected-access
-      clone._index_file = self._index_file
-      clone._index_handle = self._index_handle
-
-    clone.index = self.index
-    clone.compiled = self.compiled
-    return clone
-
-  def __deepcopy__(self, memodict=None):
-    """Returns a deepcopy of an IndexTable object."""
-    clone = IndexTable()
-    if hasattr(self, '_index_file'):
-      # pylint: disable=protected-access
-      clone._index_file = copy.deepcopy(self._index_file)
-      clone._index_handle = open(clone._index_file, 'r')
-
-    clone.index = copy.deepcopy(self.index)
-    clone.compiled = copy.deepcopy(self.compiled)
-    return clone
-
-  def _ParseIndex(self, preread, precompile):
-    """Reads index file and stores entries in TextTable.
-
-    For optimisation reasons, a second table is created with compiled entries.
-
-    Args:
-      preread: func, Pre-processing, applied to each field as it is read.
-      precompile: func, Pre-compilation, applied to each field before compiling.
-
-    Raises:
-      IndexTableError: If the column headers has illegal column labels.
-    """
-    self.index = texttable.TextTable()
-    self.index.CsvToTable(self._index_handle)
-
-    if preread:
-      for row in self.index:
-        for col in row.header:
-          row[col] = preread(col, row[col])
-
-    self.compiled = copy.deepcopy(self.index)
-
-    for row in self.compiled:
-      for col in row.header:
-        if precompile:
-          row[col] = precompile(col, row[col])
-        if row[col]:
-          row[col] = re.compile(row[col])
-
-  def GetRowMatch(self, attributes):
+def GetRowMatch(self, attributes):
     """Returns the row number that matches the supplied attributes."""
     for row in self.compiled:
       try:
         for key in attributes:
-          # Silently skip attributes not present in the index file.
-          # pylint: disable=E1103
           if (
               key in row.header
               and row[key]
               and not row[key].match(attributes[key])
           ):
-            # This line does not match, so break and try next row.
             raise StopIteration()
-        return row.row
+        return row.row + 1
       except StopIteration:
         pass
     return 0
