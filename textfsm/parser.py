@@ -403,27 +403,18 @@ class TextFSMRule(object):
     line_num: Integer row number of Value.
   """
 
-  # Implicit default is '(regexp) -> Next.NoRecord'
   MATCH_ACTION = re.compile(r'(?P<match>.*)(\s->(?P<action>.*))')
 
-  # The structure to the right of the '->'.
   LINE_OP = ('Continue', 'Next', 'Error')
   RECORD_OP = ('Clear', 'Clearall', 'Record', 'NoRecord')
 
-  # Line operators.
   LINE_OP_RE = '(?P<ln_op>%s)' % '|'.join(LINE_OP)
-  # Record operators.
   RECORD_OP_RE = '(?P<rec_op>%s)' % '|'.join(RECORD_OP)
-  # Line operator with optional record operator.
   OPERATOR_RE = r'(%s(\.%s)?)' % (LINE_OP_RE, RECORD_OP_RE)
-  # New State or 'Error' string.
   NEWSTATE_RE = r'(?P<new_state>\w+|\".*\")'
 
-  # Compound operator (line and record) with optional new state.
   ACTION_RE = re.compile(r'\s+%s(\s+%s)?$' % (OPERATOR_RE, NEWSTATE_RE))
-  # Record operator with optional new state.
   ACTION2_RE = re.compile(r'\s+%s(\s+%s)?$' % (RECORD_OP_RE, NEWSTATE_RE))
-  # Default operators with optional new state.
   ACTION3_RE = re.compile(r'(\s+%s)?$' % (NEWSTATE_RE))
 
   def __init__(self, line, line_num=-1, var_map=None):
@@ -440,9 +431,9 @@ class TextFSMRule(object):
     self.match = ''
     self.regex = ''
     self.regex_obj = None
-    self.line_op = ''  # Equivalent to 'Next'.
-    self.record_op = ''  # Equivalent to 'NoRecord'.
-    self.new_state = ''  # Equivalent to current state.
+    self.line_op = ''
+    self.record_op = ''
+    self.new_state = ''
     self.line_num = line_num
 
     line = line.strip()
@@ -451,14 +442,12 @@ class TextFSMRule(object):
           'Null data in FSMRule. Line: %s' % self.line_num
       )
 
-    # Is there '->' action present.
     match_action = self.MATCH_ACTION.match(line)
     if match_action:
       self.match = match_action.group('match')
     else:
       self.match = line
 
-    # Replace ${varname} entries.
     self.regex = self.match
     if var_map:
       try:
@@ -470,54 +459,41 @@ class TextFSMRule(object):
         ) from exc
 
     try:
-      # Work around a regression in Python 2.6 that makes RE Objects uncopyable.
-      self.regex_obj = CopyableRegexObject(self.regex)
+      self.regex_obj = CopyableRegexObject(self.match)
     except re.error as exc:
       raise TextFSMTemplateError(
           "Invalid regular expression: '%s'. Line: %s."
           % (self.regex, self.line_num)
       ) from exc
 
-    # No '->' present, so done.
     if not match_action:
       return
 
-    # Attempt to match line.record operation.
     action_re = self.ACTION_RE.match(match_action.group('action'))
     if not action_re:
-      # Attempt to match record operation.
       action_re = self.ACTION2_RE.match(match_action.group('action'))
       if not action_re:
-        # Math implicit defaults with an optional new state.
         action_re = self.ACTION3_RE.match(match_action.group('action'))
         if not action_re:
-          # Last attempt, match an optional new state only.
           raise TextFSMTemplateError(
               "Badly formatted rule '%s'. Line: %s." % (line, self.line_num)
           )
 
-    # We have an Line operator.
     if 'ln_op' in action_re.groupdict() and action_re.group('ln_op'):
       self.line_op = action_re.group('ln_op')
 
-    # We have a record operator.
     if 'rec_op' in action_re.groupdict() and action_re.group('rec_op'):
       self.record_op = action_re.group('rec_op')
 
-    # A new state was specified.
     if 'new_state' in action_re.groupdict() and action_re.group('new_state'):
       self.new_state = action_re.group('new_state')
 
-    # Only 'Next' (or implicit 'Next') line operator can have a new_state.
-    # But we allow error to have one as a warning message so we are left
-    # checking that Continue does not.
     if self.line_op == 'Continue' and self.new_state:
       raise TextFSMTemplateError(
           "Action '%s' with new state %s specified. Line: %s."
           % (self.line_op, self.new_state, self.line_num)
       )
 
-    # Check that an error message is present only with the 'Error' operator.
     if self.line_op != 'Error' and self.new_state:
       if not re.match(r'\w+', self.new_state):
         raise TextFSMTemplateError(
@@ -539,11 +515,9 @@ class TextFSMRule(object):
     else:
       new_state = self.new_state
 
-    # Print with implicit defaults.
     if not (operation or new_state):
       return '  %s' % self.match
 
-    # Non defaults.
     return '  %s -> %s%s' % (self.match, operation, new_state)
 
 
