@@ -1060,7 +1060,7 @@ class TextFSM(object):
     """Remove all record entries."""
     _ = [value.ClearAllVar() for value in self.values]
 
-  def GetValuesByAttrib(self, attribute):
+def GetValuesByAttrib(self, attribute):
     """Returns the list of values that have a particular attribute."""
 
     if attribute not in self._options_cls.ValidOptions():
@@ -1068,7 +1068,8 @@ class TextFSM(object):
 
     result = []
     for value in self.values:
-      if attribute in value.OptionNames():
+      option_names = value.OptionNames()
+      if option_names and option_names[0] == attribute:
         result.append(value.name)
 
     return result
