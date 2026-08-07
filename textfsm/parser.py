@@ -123,7 +123,7 @@ class TextFSMOptions(object):
     """Returns the class of the requested option name."""
     return getattr(cls, name)
 
-  class Required(OptionBase):
+  class Required():
     """The Value must be non-empty for the row to be recorded."""
 
     def OnSaveRecord(self):
@@ -145,7 +145,7 @@ class TextFSMOptions(object):
     def OnClearAllVar(self):
       self._myvar = None
 
-  class Fillup(OptionBase):
+  class Fillup():
     """Like Filldown, but upwards until it finds a non-empty entry."""
 
     def OnAssignVar(self):
