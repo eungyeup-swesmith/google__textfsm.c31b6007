@@ -839,54 +839,6 @@ class TextFSM(object):
 
     return state_name
 
-  def _ValidateFSM(self):
-    """Checks state names and destinations for validity.
-
-    Each destination state must exist, be a valid name and
-    not be a reserved name.
-    There must be a 'Start' state and if 'EOF' or 'End' states are specified,
-    they must be empty.
-
-    Returns:
-      True if FSM is valid.
-
-    Raises:
-      TextFSMTemplateError: If any state definitions are invalid.
-    """
-
-    # Must have 'Start' state.
-    if 'Start' not in self.states:
-      raise TextFSMTemplateError("Missing state 'Start'.")
-
-    # 'End/EOF' state (if specified) must be empty.
-    if self.states.get('End'):
-      raise TextFSMTemplateError("Non-Empty 'End' state.")
-
-    if self.states.get('EOF'):
-      raise TextFSMTemplateError("Non-Empty 'EOF' state.")
-
-    # Remove 'End' state.
-    if 'End' in self.states:
-      del self.states['End']
-      self.state_list.remove('End')
-
-    # Ensure jump states are all valid.
-    for state in self.states:
-      for rule in self.states[state]:
-        if rule.line_op == 'Error':
-          continue
-
-        if not rule.new_state or rule.new_state in ('End', 'EOF'):
-          continue
-
-        if rule.new_state not in self.states:
-          raise TextFSMTemplateError(
-              "State '%s' not found, referenced in state '%s'"
-              % (rule.new_state, state)
-          )
-
-    return True
-
   def ParseText(self, text, eof=True):
     """Passes CLI output through FSM and returns list of tuples.
 
@@ -980,19 +932,6 @@ class TextFSM(object):
       A regex match object.
     """
     return rule.regex_obj.match(line)
-
-  def _AssignVar(self, matched, value):
-    """Assigns variable into current record from a matched rule.
-
-    If a record entry is a list then append, otherwise values are replaced.
-
-    Args:
-      matched: (regexp.match) Named group for each matched value.
-      value: (str) The matched value.
-    """
-    self._value = self._GetValue(value)
-    if self._value is not None:
-      self._value.AssignVar(matched.group(value))
 
   def _Operations(self, rule, line):
     """Operators on the data record.
