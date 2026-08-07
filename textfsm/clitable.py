@@ -327,22 +327,6 @@ class CliTable(texttable.TextTable):
     else:
       return value
 
-  def _Completion(self, match):
-    r"""Replaces double square brackets with variable length completion.
-
-    Completion cannot be mixed with regexp matching or '\' characters
-    i.e. '[[(\n)]] would become (\(n)?)?.'
-
-    Args:
-      match: A regex Match() object.
-
-    Returns:
-      String of the format '(a(b(c(d)?)?)?)?'.
-    """
-    # Strip the outer '[[' & ']]' and replace with ()? regexp pattern.
-    word = str(match.group())[2:-2]
-    return '(' + ('(').join(word) + ')?' * len(word)
-
   def LabelValueTable(self, keys=None):
     """Return LabelValue with FSM derived keys."""
     keys = keys or self.superkey
