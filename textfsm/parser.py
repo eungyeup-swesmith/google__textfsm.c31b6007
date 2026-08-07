@@ -86,10 +86,6 @@ class TextFSMOptions(object):
     def __init__(self, value):
       self.value = value
 
-    @property
-    def name(self):
-      return self.__class__.__name__.replace('option', '')
-
     def OnCreateOptions(self):
       """Called after all options have been parsed for a Value."""
 
@@ -148,21 +144,6 @@ class TextFSMOptions(object):
   class Fillup(OptionBase):
     """Like Filldown, but upwards until it finds a non-empty entry."""
 
-    def OnAssignVar(self):
-      # If value is set, copy up the results table, until we
-      # see a set item.
-      if self.value.value:
-        # Get index of relevant result column.
-        value_idx = self.value.fsm.values.index(self.value)
-        # Go up the list from the end until we see a filled value.
-        # pylint: disable=protected-access
-        for result in reversed(self.value.fsm._result):
-          if result[value_idx]:
-            # Stop when a record has this column already.
-            break
-          # Otherwise set the column value.
-          result[value_idx] = self.value.value
-
   class Key(OptionBase):
     """Value constitutes part of the Key of the record."""
 
@@ -179,9 +160,6 @@ class TextFSMOptions(object):
 
     Do not give nested groups the same name as other values in the template.
     """
-
-    def OnCreateOptions(self):
-      self.OnClearAllVar()
 
     def OnAssignVar(self):
       # Nested matches will have more than one match group
