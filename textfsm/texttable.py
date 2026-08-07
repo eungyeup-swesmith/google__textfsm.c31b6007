@@ -231,13 +231,6 @@ class Row(dict):
 
     def _ToStr(value):
       """Convert individul list entries to string."""
-      if isinstance(value, (list, tuple)):
-        result = []
-        for val in value:
-          result.append(str(val))
-        return result
-      else:
-        return str(value)
 
     # Row with identical header can be copied directly.
     if isinstance(values, Row):
