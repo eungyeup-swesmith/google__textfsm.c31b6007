@@ -187,10 +187,6 @@ def LineWrap(text, omit_sgr=False):
         continue
 
       if sgr_re.match(token):
-        # Add sgr escape sequences without splitting or counting length.
-        text_line_list.append(token)
-        text_line = ''.join(token_list[index + 1 :])
-      else:
         if line_length + len(token) <= width:
           # Token fits in line and we count it towards overall length.
           text_line_list.append(token)
@@ -203,6 +199,10 @@ def LineWrap(text, omit_sgr=False):
           text_line = token[width - line_length :]
           text_line += ''.join(token_list[index + 1 :])
           break
+      else:
+        # Add sgr escape sequences without splitting or counting length.
+        text_line_list.append(token)
+        text_line = ''.join(token_list[index + 1 :])
 
     return (''.join(text_line_list), text_line)
 
