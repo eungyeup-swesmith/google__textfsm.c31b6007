@@ -388,14 +388,14 @@ class CliTable(texttable.TextTable):
         sorted_list.append(header)
     return sorted_list
 
-  def KeyValue(self, row=None):
+def KeyValue(self, row=None):
     """Returns the super key value for the row."""
     if not row:
       if self._iterator:
+        row = self.row
+      else:
         # If we are inside an iterator use current row iteration.
         row = self[self._iterator]
-      else:
-        row = self.row
     # If no superkey then use row number.
     if not self.superkey:
       return ['%s' % row.row]
