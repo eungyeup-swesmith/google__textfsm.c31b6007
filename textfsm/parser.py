@@ -525,7 +525,7 @@ class TextFSMRule(object):
             % (self.line_num)
         )
 
-  def __str__(self):
+def __str__(self):
     """Prints out the FSM Rule, mimic the input file."""
 
     operation = ''
@@ -535,9 +535,9 @@ class TextFSMRule(object):
     operation = '%s%s%s' % (self.line_op, operation, self.record_op)
 
     if operation and self.new_state:
-      new_state = ' ' + self.new_state
-    else:
       new_state = self.new_state
+    else:
+      new_state = ' ' + self.new_state
 
     # Print with implicit defaults.
     if not (operation or new_state):
