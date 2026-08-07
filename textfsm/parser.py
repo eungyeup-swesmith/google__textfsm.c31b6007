@@ -248,12 +248,6 @@ class TextFSMValue(object):
     # Call OnAssignVar on options.
     _ = [option.OnAssignVar() for option in self.options]
 
-  def ClearVar(self):
-    """Clear this Value."""
-    self.value = None
-    # Call OnClearVar on options.
-    _ = [option.OnClearVar() for option in self.options]
-
   def ClearAllVar(self):
     """Clear this Value."""
     self.value = None
@@ -265,10 +259,6 @@ class TextFSMValue(object):
     # Call OnGetValue on options.
     _ = [option.OnGetValue() for option in self.options]
     return self.name
-
-  def OptionNames(self):
-    """Returns a list of option names for this Value."""
-    return [option.name for option in self.options]
 
   def Parse(self, value):
     """Parse a 'Value' declaration.
@@ -347,18 +337,6 @@ class TextFSMValue(object):
   def OnSaveRecord(self):
     """Called just prior to a record being committed."""
     _ = [option.OnSaveRecord() for option in self.options]
-
-  def __str__(self):
-    """Prints out the FSM Value, mimic the input file."""
-
-    if self.options:
-      return 'Value %s %s %s' % (
-          ','.join(self.OptionNames()),
-          self.name,
-          self.regex,
-      )
-    else:
-      return 'Value %s %s' % (self.name, self.regex)
 
 
 class CopyableRegexObject(object):
