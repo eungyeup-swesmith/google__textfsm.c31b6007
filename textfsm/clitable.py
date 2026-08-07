@@ -154,7 +154,7 @@ class IndexTable(object):
     return 0
 
 
-class CliTable(texttable.TextTable):
+class CliTable():
   """Class that reads CLI output and parses into tabular format.
 
   Reads an index file and uses it to map command strings to templates. It then
